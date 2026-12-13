@@ -196,4 +196,36 @@ public class MainFrame extends JFrame {
         yearField.setText("");
         extraField.setText("");
     }
+
+    private void handleEdit() {
+        int row = itemTable.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Select a row to edit first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String targetId = (String) tableModel.getValueAt(row, 1);
+        try {
+            String type = (String) typeCombo.getSelectedItem();
+            String newId = idField.getText();
+            String title = titleField.getText();
+            int year = Integer.parseInt(yearField.getText());
+            String extra = extraField.getText();
+
+            LibraryItem updated = "Book".equals(type)
+                    ? new Book(newId, title, year, extra, false, null)
+                    : new Magazine(newId, title, year, Integer.parseInt(extra));
+
+            if (!library.update(targetId, updated)) {
+                JOptionPane.showMessageDialog(this, "Could not update item.", "Update Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            clearForm();
+            refreshTable(library.getAll());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Year and Issue Number must be valid integers.", "Input Error", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 }
