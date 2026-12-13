@@ -1,4 +1,7 @@
 package com.library.model;
 
-public class Borrowable {
+public interface Borrowable {
+    void borrowItem(String borrowerName);
+    void returnItem();
+    boolean isBorrowed();
 }
