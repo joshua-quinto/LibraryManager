@@ -9,8 +9,16 @@ public class Book extends LibraryItem implements Borrowable{
     public Book(String idNumber, String title, int year, String author, boolean borrowed, String borrower){
         super(idNumber,title, year);
         setAuthor(author);
-        this.borrowed = false;
-        this.borrower = null;
+        if(borrowed){
+            if(borrower == null || borrower.isEmpty()){
+                throw new IllegalArgumentException("Borrower name cannot be empty.");
+            }
+            this.borrowed = true;
+            this.borrower = borrower;
+        }else{
+            this.borrowed = false;
+            this.borrower = null;
+        }
     }
     public String getAuthor(){
         return this.author;
@@ -29,7 +37,8 @@ public class Book extends LibraryItem implements Borrowable{
         return this.borrower;
     }
 
-    public String getDetails(){
+    @Override
+    public String getDetails() {
         String status = borrowed ? "Borrowed by " + borrower : "Available";
         return "ID: " + getIdNumber() + ", " +
                 "Title: " + getTitle() + ", " +
@@ -37,7 +46,9 @@ public class Book extends LibraryItem implements Borrowable{
                 "Year: " + getYear() + ", " +
                 "Status: " + status;
     }
-    public void borrowItem(String borrowerName){
+
+    @Override
+    public void borrowItem(String borrowerName) {
         if(borrowed){
             throw new IllegalArgumentException("Book is already borrowed by " + borrower + ".");
         }
@@ -47,9 +58,18 @@ public class Book extends LibraryItem implements Borrowable{
         this.borrower = borrowerName;
         this.borrowed = true;
     }
-    public void returnItem(){
+
+    @Override
+    public void returnItem() {
+        if(!borrowed){
+            throw new IllegalArgumentException("Book is currently not borrowed.");
+        }
         this.borrowed = false;
         this.borrower = null;
     }
 
+    @Override
+    public String toString() {
+        return getDetails();
+    }
 }
